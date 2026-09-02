@@ -1,0 +1,34 @@
+# BasketClaw
+
+Say what you want to own. An agent builds a basket of Coinbase tokenized stocks on Base. A human approves it before anything can execute.
+
+Live: https://basketclaw.vercel.app
+Market data (JSON, free, CORS open): https://basketclaw.vercel.app/api/market
+Source: https://github.com/ucsandman/basketclaw
+
+## Who it is for
+
+People who want exposure to Coinbase tokenized stocks on Base and can describe what they want in plain English. Tokenized stocks issued by Coinbase are available only to eligible users outside the United States. This project is not investment advice and never executes a trade on anyone's behalf.
+
+## What it does
+
+1. You type a plain-English intent, such as "AI chips and cloud, no Tesla, cap any single name at 30%". An LLM (through Vercel AI Gateway) turns it into weights across the 13 B20 tickers on Base. If no model answers, a rule-based parser builds an equal-weight basket instead, and the plan is marked so the source is clear.
+2. The app reads Base onchain, live, for every token in the basket: Chainlink NAV and feed age, B20 multiplier, and B20 paused features.
+3. Each slice is priced through a real Aerodrome Slipstream quote, shown against NAV.
+4. The plan gets a verdict. Any paused token, feed older than 3 days, missing pool, or price more than 1% over NAV puts it on hold. Otherwise it is clear to submit. As of September 2, 2026 only AAPLc, GOOGLc, METAc and NVDAc have a DEX pool on Base.
+5. An approved plan still needs a person. It becomes a DashClaw action in pending_approval, and the page waits until someone approves or denies it in the DashClaw dashboard.
+6. Only after approval, and only for users outside the United States, does the app return unsigned Aerodrome swap transactions. The server never signs or broadcasts anything.
+
+## Pricing
+
+Not stated on the site.
+
+## Pages
+
+- / : the app itself (build the basket, get an approval, get unsigned swaps)
+- /api/market (GET) : NAV, feed age, multiplier, and pause state for all 13 tokens
+- /api/plan (POST) : turns an intent and budget into a plan
+- /api/approve (POST, GET) : creates and checks a DashClaw approval action
+- /api/calldata (POST) : unsigned swap transactions, gated on approval and non-US location
+
+Built for the Base Builder Quest: Tokenized Stocks (Sep 2026).
