@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Trading desk ticket: slate ground, paper tickets, ink stamps. */
+:root {
+  --ground: #c7ced6;
+  --ground-deep: #aab3bd;
+  --paper: #f8f5ec;
+  --paper-edge: #d8d1c0;
+  --ink: #131a21;
+  --ink-soft: #4b5661;
+  --ok: #1e6b4f;
+  --bad: #b23a2b;
+  --warn: #8a5a00;
+  --base: #0052ff;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-paper: var(--paper);
+  --color-paper-edge: var(--paper-edge);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-base: var(--base);
+  --font-display: var(--font-unbounded);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ticket {
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--paper-edge), 0 2px 0 var(--ground-deep);
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  transform: rotate(-2deg);
+}
