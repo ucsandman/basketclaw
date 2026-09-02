@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { liquidTickers } from '@/lib/chain';
 import { intentToWeights } from '@/lib/intent';
 import { buildPlan } from '@/lib/plan';
 
@@ -12,8 +13,9 @@ export async function POST(req: Request) {
   if (intent.length < 3) return NextResponse.json({ error: 'Describe the exposure you want.' }, { status: 400 });
   if (!Number.isFinite(budgetUsd) || budgetUsd < 1 || budgetUsd > 1_000_000) return NextResponse.json({ error: 'Budget must be between $1 and $1,000,000.' }, { status: 400 });
   try {
-    const { weights, rationale } = await intentToWeights(intent);
-    const plan = await buildPlan({ intent, budgetUsd, weights, rationale });
+    const liquid = await liquidTickers();
+    const { weights, rationale, source } = await intentToWeights(intent, liquid);
+    const plan = await buildPlan({ intent, budgetUsd, weights, rationale, source });
     return NextResponse.json(plan);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Plan failed.' }, { status: 502 });

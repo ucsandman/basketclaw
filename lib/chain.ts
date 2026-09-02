@@ -73,6 +73,16 @@ async function spacingsFor(s: Stock): Promise<number[]> {
 
 export interface Quote { rawOut: bigint; tickSpacing: number }
 
+// A pool can exist with no liquidity (most of the 13 do), so "liquid" means a real $100 quote fills. Cached 5 minutes.
+let liquidCache: { at: number; tickers: string[] } | null = null;
+export async function liquidTickers(): Promise<string[]> {
+  if (liquidCache && Date.now() - liquidCache.at < 5 * 60_000) return liquidCache.tickers;
+  const tickers: string[] = [];
+  for (const s of STOCKS) if ((await quote(s, 100)).rawOut > 0n) tickers.push(s.ticker);
+  liquidCache = { at: Date.now(), tickers };
+  return tickers;
+}
+
 /** Best single-pool Aerodrome Slipstream quote: USDC in -> raw token units out. rawOut 0n when no pool answers. */
 export async function quote(s: Stock, usdIn: number): Promise<Quote> {
   if (usdIn <= 0) return { rawOut: 0n, tickSpacing: 0 };

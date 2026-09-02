@@ -1,8 +1,9 @@
 // Self-check with real onchain reads and a fixed weight set (no LLM). Fails loudly if the mechanism breaks.
 //   npm run check
 import assert from 'node:assert/strict';
-import { quote, readMarket, swapCalldata, STALE_AFTER_SEC } from '../lib/chain.ts';
+import { liquidTickers, quote, readMarket, swapCalldata, STALE_AFTER_SEC } from '../lib/chain.ts';
 import { normalize } from '../lib/intent.ts';
+import { rulesToWeights } from '../lib/rules.ts';
 import { buildPlan } from '../lib/plan.ts';
 import { CL_ROUTER, STOCKS } from '../lib/stocks.ts';
 
@@ -31,6 +32,22 @@ assert.ok(Math.abs(implied - nav) / nav < 0.05, 'DEX price more than 5% from NAV
 const w = normalize([{ ticker: 'AAPLc', weight: 3 }, { ticker: 'NVDAc', weight: 1 }, { ticker: 'FAKEc', weight: 9 }, { ticker: 'TSLAc', weight: -2 }]);
 assert.deepEqual(w, { AAPLc: 0.75, NVDAc: 0.25 });
 
+// Rules fallback: exclusion, cap and theme must all hold.
+const liquid = await liquidTickers();
+console.log(`liquid: ${liquid.length} of 13 fill a $100 quote (${liquid.join(', ')})`);
+assert.ok(liquid.includes('NVDAc') && liquid.includes('AAPLc'), 'expected NVDAc and AAPLc pools');
+const r = rulesToWeights('AI chips and cloud, no Tesla, cap any single name at 30%', liquid);
+assert.ok(!('TSLAc' in r.weights), 'rules kept Tesla');
+assert.ok('NVDAc' in r.weights && 'GOOGLc' in r.weights, 'rules missed chips/cloud');
+assert.ok(Object.keys(r.weights).every((t) => liquid.includes(t)), 'rules picked a name with no pool');
+const named = rulesToWeights('Microsoft and NVIDIA', liquid);
+assert.ok('MSFTc' in named.weights, 'an explicitly named illiquid stock must be kept (and flagged later)');
+assert.ok(Math.max(...Object.values(r.weights)) <= 0.3 + 1e-9, 'rules broke the 30% cap');
+assert.ok(Math.abs(Object.values(r.weights).reduce((a, b) => a + b, 0) - 1) < 0.01, 'rules weights do not sum to 1');
+const r2 = rulesToWeights('crypto only');
+assert.deepEqual(Object.keys(r2.weights).sort(), ['COINc', 'CRCLc', 'MSTRc']);
+console.log(`rules: ${Object.keys(r.weights).length} names for the demo intent, ${r.rationale}`);
+
 // Plan: two lines, dollars sum to budget, live verdict printed.
 const plan = await buildPlan({ intent: 'check', budgetUsd: 1000, weights: w, rationale: '', market });
 assert.equal(plan.verdict, 'clear', `live plan should be clear, got flags ${JSON.stringify(plan.lines.map((l) => l.flags))}`);
@@ -46,11 +63,11 @@ assert.ok(held.lines[0].flags.includes('stale feed'));
 // And an empty quote must flag no liquidity.
 const dry = await buildPlan({ intent: 'check', budgetUsd: 1000, weights: w, rationale: '', market, quote: () => Promise.resolve({ rawOut: 0n, tickSpacing: 0 }) });
 assert.equal(dry.verdict, 'hold');
-assert.ok(dry.lines.every((l) => l.flags.includes('no liquidity')));
+assert.ok(dry.lines.every((l) => l.flags.includes('no onchain pool yet')));
 
 // Calldata targets the router and encodes swapExactTokensForTokens.
 const cd = swapCalldata(aapl, 100, q, '0x000000000000000000000000000000000000dEaD');
 assert.equal(cd.to, CL_ROUTER);
 assert.ok(cd.data.startsWith('0x'), 'calldata missing');
 console.log(`calldata: ${cd.data.length / 2 - 1} bytes to router`);
-console.log('check: all assertions passed (13 market rows, 1 live quote, 3 plans, 1 calldata)');
+console.log('check: all assertions passed (13 market rows, 1 live quote, 2 rule intents, 3 plans, 1 calldata)');

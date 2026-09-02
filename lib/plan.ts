@@ -23,6 +23,7 @@ export interface Plan {
   intent: string;
   budgetUsd: number;
   rationale: string;
+  source: string; // model id, or 'rules'
   generatedAt: string;
   verdict: 'clear' | 'hold';
   lines: Line[];
@@ -33,11 +34,12 @@ export interface PlanInput {
   budgetUsd: number;
   weights: Record<string, number>;
   rationale: string;
+  source?: string;
   market?: Market[];
   quote?: (s: Stock, usd: number) => Promise<Quote>;
 }
 
-export async function buildPlan({ intent, budgetUsd, weights, rationale, market, quote = liveQuote }: PlanInput): Promise<Plan> {
+export async function buildPlan({ intent, budgetUsd, weights, rationale, source = 'rules', market, quote = liveQuote }: PlanInput): Promise<Plan> {
   const mkt = market ?? (await readMarket());
   const byTicker = new Map(mkt.map((m) => [m.ticker, m]));
   const lines: Line[] = [];
@@ -53,7 +55,7 @@ export async function buildPlan({ intent, budgetUsd, weights, rationale, market,
     const flags: string[] = [];
     if (m.paused) flags.push('paused');
     if (m.stale) flags.push('stale feed');
-    if (rawOut === 0n) flags.push('no liquidity');
+    if (rawOut === 0n) flags.push('no onchain pool yet');
     else if (impactPct > MAX_IMPACT_PCT) flags.push(`${impactPct.toFixed(2)}% over NAV`);
     lines.push({ ticker: s.ticker, name: s.name, weight, usd, nav: m.nav, feedAgeSec: m.ageSec, multiplier: m.multiplier, shares, dexPrice, impactPct, rawOut: rawOut.toString(), tickSpacing, flags });
   }
@@ -61,6 +63,7 @@ export async function buildPlan({ intent, budgetUsd, weights, rationale, market,
     intent,
     budgetUsd,
     rationale,
+    source,
     generatedAt: new Date().toISOString(),
     verdict: lines.some((l) => l.flags.length) ? 'hold' : 'clear',
     lines,

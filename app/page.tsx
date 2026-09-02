@@ -110,6 +110,7 @@ export default function Home() {
             <span className={`stamp ${plan.verdict === 'clear' ? 'text-ok' : 'text-warn'}`}>{plan.verdict === 'clear' ? 'Clear to submit' : 'Hold'}</span>
           </div>
           <p className="mt-3 text-ink-soft">{plan.rationale}</p>
+          <p className="mt-1 font-mono text-xs text-ink-soft">allocator: {plan.source}</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="font-mono text-xs uppercase tracking-wider text-ink-soft">

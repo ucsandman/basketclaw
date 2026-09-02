@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     systems_touched: ['base', 'aerodrome', 'b20'],
   };
   try {
-    const guard = await dc.guard({ ...common, act: { kind: 'onchain', request: { chain: 'eip155:8453', lines: plan.lines.length } } });
+    const guard = await dc.guard(common);
     if (guard.decision === 'block') return NextResponse.json({ error: guard.reason ?? 'Blocked by policy.' }, { status: 403 });
     const created = await dc.createAction({
       ...common,
