@@ -60,7 +60,7 @@ export default function Home() {
     return () => clearInterval(t);
   }, [approval]);
 
-  const approved = approval && ['approved', 'in_progress', 'completed'].includes(approval.status);
+  const approved = approval && ['approved', 'running', 'in_progress', 'completed'].includes(approval.status);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">

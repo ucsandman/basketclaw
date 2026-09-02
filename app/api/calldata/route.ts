@@ -5,7 +5,7 @@ import { dashclaw } from '@/lib/dashclaw';
 import type { Plan } from '@/lib/plan';
 import { STOCKS } from '@/lib/stocks';
 
-export const APPROVED = new Set(['approved', 'in_progress', 'completed']);
+export const APPROVED = new Set(['approved', 'running', 'in_progress', 'completed']);
 
 // POST /api/calldata { actionId, plan, to } -> unsigned Aerodrome swaps, one per line.
 // Refused for U.S. requests and for requests whose country is unknown. Nothing here is signed or sent.
