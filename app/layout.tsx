@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "BasketClaw · say what you want to own, an agent builds it, a human approves it",
   description:
     "Plain-words intent to a basket of Coinbase tokenized stocks on Base. Live Chainlink NAV, B20 pause and multiplier checks, Aerodrome quotes, and a DashClaw human approval gate before any execution material is released.",
+  other: { "base:app_id": "6a981b8ccfa2c998e36b5aed" }, // Base dashboard domain verification (Builder Code attribution)
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

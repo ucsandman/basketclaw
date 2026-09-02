@@ -156,7 +156,7 @@ export default function Home() {
         <section className="ticket mt-6 rounded p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-mono text-xs uppercase tracking-widest text-ink-soft">3 · Human approval · {approval.actionId}</h2>
-            <span className={`stamp ${approved ? 'text-ok' : approval.status === 'pending_approval' ? 'text-warn' : 'text-bad'}`}>{approval.status.replace('_', ' ')}</span>
+            <span className={`stamp ${approved ? 'text-ok' : approval.status === 'pending_approval' ? 'text-warn' : 'text-bad'}`}>{approved ? 'approved' : approval.status.replace('_', ' ')}</span>
           </div>
           <p className="mt-3 text-ink-soft">
             {approval.status === 'pending_approval' ? 'Waiting. ' : ''}
