@@ -31,7 +31,7 @@ npm run dev            # http://localhost:3000
 
 | Route | Method | Body / query | Returns |
 | --- | --- | --- | --- |
-| `/api/market` | GET | | NAV, feed age, multiplier, pause state for all 13 tokens. Free, CORS open. |
+| `/api/market` | GET | | NAV, feed age, multiplier, pause state for all 13 tokens, plus `refPrice` (Yahoo Finance, keyless, per underlying share) and `driftPct` of NAV against it. Free, CORS open. |
 | `/api/plan` | POST | `{ intent, budgetUsd }` | Plan with lines, flags, verdict. |
 | `/api/approve` | POST | `{ plan }` | `{ actionId, status, approveUrl, replayUrl }` |
 | `/api/approve` | GET | `?id=` | `{ status }` |
