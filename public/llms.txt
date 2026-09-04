@@ -26,7 +26,7 @@ Not stated on the site.
 ## Pages
 
 - / : the app itself (build the basket, get an approval, get unsigned swaps)
-- /api/market (GET) : NAV, feed age, multiplier, and pause state for all 13 tokens
+- /api/market (GET) : NAV, feed age, multiplier, pause state, Yahoo reference price (refPrice) and NAV drift (driftPct) for all 13 tokens
 - /api/plan (POST) : turns an intent and budget into a plan
 - /api/approve (POST, GET) : creates and checks a DashClaw approval action
 - /api/calldata (POST) : unsigned swap transactions, gated on approval and non-US location
