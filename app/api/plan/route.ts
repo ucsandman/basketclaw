@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!Number.isFinite(budgetUsd) || budgetUsd < 1 || budgetUsd > 1_000_000) return NextResponse.json({ error: 'Budget must be between $1 and $1,000,000.' }, { status: 400 });
   try {
     const liquid = await liquidTickers();
-    const { weights, rationale, source } = await intentToWeights(intent, liquid);
+    const { weights, rationale, source } = await intentToWeights(intent, liquid, req.headers.get('x-vercel-oidc-token'));
     const plan = await buildPlan({ intent, budgetUsd, weights, rationale, source });
     return NextResponse.json(plan);
   } catch (err) {

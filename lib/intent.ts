@@ -5,10 +5,11 @@ export interface Weights { weights: Record<string, number>; rationale: string; s
 
 const TICKERS = STOCKS.map((s) => s.ticker);
 
-// Vercel AI Gateway, OpenAI-compatible. Auth is the deployment's OIDC token (no key to manage) or AI_GATEWAY_API_KEY.
+// Vercel AI Gateway, OpenAI-compatible. Auth is AI_GATEWAY_API_KEY, or the deployment's OIDC token (no key to manage).
+// On Vercel the OIDC token arrives per request in the x-vercel-oidc-token header; the env var exists only in builds and local dev.
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 // First model that answers wins. Free-tier models rate-limit account-wide, so the chain is wide; rules are the floor.
-export const MODELS = (process.env.LLM_MODEL ?? 'openai/gpt-5-nano,google/gemini-2.5-flash-lite,alibaba/qwen3.5-flash,meta/llama-3.3-70b,minimax/minimax-m2.7-free').split(',').map((m) => m.trim()).filter(Boolean);
+export const MODELS = (process.env.LLM_MODEL ?? 'google/gemini-2.5-flash-lite,alibaba/qwen3.5-flash,meta/llama-3.3-70b').split(',').map((m) => m.trim()).filter(Boolean);
 
 /** Drop unknown tickers and non-positive weights, then renormalize to 1. */
 export function normalize(raw: { ticker: string; weight: number }[]): Record<string, number> {
@@ -18,8 +19,8 @@ export function normalize(raw: { ticker: string; weight: number }[]): Record<str
   return Object.fromEntries(kept.map((w) => [w.ticker, Math.round((w.weight / total) * 1e4) / 1e4]));
 }
 
-export async function intentToWeights(intent: string, liquid: string[] = TICKERS): Promise<Weights> {
-  const token = process.env.AI_GATEWAY_API_KEY ?? process.env.VERCEL_OIDC_TOKEN;
+export async function intentToWeights(intent: string, liquid: string[] = TICKERS, oidcToken?: string | null): Promise<Weights> {
+  const token = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
   const errors: string[] = [];
   for (const model of token ? MODELS : []) {
     try {
@@ -28,7 +29,7 @@ export async function intentToWeights(intent: string, liquid: string[] = TICKERS
       errors.push(`${model}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
-  if (!token) errors.push('no gateway auth (AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN)');
+  if (!token) errors.push('no gateway auth (AI_GATEWAY_API_KEY, x-vercel-oidc-token header or VERCEL_OIDC_TOKEN)');
   console.warn('[intent] falling back to rules:', errors.join(' | '));
   return { ...rulesToWeights(intent, liquid), source: 'rules' };
 }
